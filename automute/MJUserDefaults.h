@@ -31,4 +31,7 @@
 
 - (BOOL)isMenuBarIconHidden;
 - (void)setMenuBarIconHidden:(BOOL)menuBarIconHidden;
+
+- (BOOL)shouldMuteDeviceWithUID:(NSString *)uid;
+- (void)setShouldMute:(BOOL)shouldMute forDeviceUID:(NSString *)uid;
 @end

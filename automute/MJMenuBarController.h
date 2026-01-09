@@ -15,6 +15,10 @@
 - (void)menuBarController_setMuteOnHeadphones:(BOOL)muteOnHeadphones;
 - (void)menuBarController_toggleMuteNotifications;
 - (void)menuBarController_toggleHideMenuBarIcon;
+
+// Device Selection
+- (NSArray<NSDictionary *> *)menuBarController_getAudioDevices;
+- (void)menuBarController_setMute:(BOOL)mute forDeviceUID:(NSString *)uid;
 @end
 
 
@@ -26,5 +30,6 @@
 - (void)showWelcomePopup;
 - (void)showLaunchAtLoginPopup;
 - (void)updateMenuIcon:(BOOL)headphonesConnected;
+- (void)updateDeviceMenu; // To be called when device list changes
 - (void)forceRemoveFromMenuBar;
 @end

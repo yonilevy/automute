@@ -20,7 +20,24 @@ std::set<AudioDeviceID> AudioUtils::fetchAllOutputDeviceIds()
     AudioDeviceID *deviceIds = new AudioDeviceID[numDevices];
     __Verify_noErr(AudioObjectGetPropertyData(kAudioObjectSystemObject, &propertyAddress, 0, NULL, &propSize, deviceIds));
     
-    std::set<AudioDeviceID> res(deviceIds, deviceIds + numDevices);
+    std::set<AudioDeviceID> res;
+    for (int i=0; i < numDevices; ++i) {
+        AudioDeviceID devId = deviceIds[i];
+        
+        // Check if device has output streams
+        AudioObjectPropertyAddress streamsAddr = {
+            kAudioDevicePropertyStreams,
+            kAudioDevicePropertyScopeOutput,
+            kAudioObjectPropertyElementMaster
+        };
+        UInt32 streamsSize = 0;
+        AudioObjectGetPropertyDataSize(devId, &streamsAddr, 0, NULL, &streamsSize);
+        
+        if (streamsSize > 0) {
+             res.insert(devId);
+        }
+    }
+    
     delete[] deviceIds;
     return res;
 }
@@ -74,6 +91,44 @@ bool AudioUtils::isDevicePossibleHeadphones(AudioDeviceID deviceId)
 
     delete[] streamIds;
     return foundHeadphones;
+}
+
+CFStringRef AudioUtils::fetchDeviceName(AudioDeviceID deviceId)
+{
+    AudioObjectPropertyAddress propertyAddress = {
+        kAudioObjectPropertyName,
+        kAudioObjectPropertyScopeGlobal,
+        kAudioObjectPropertyElementMaster
+    };
+    
+    CFStringRef deviceName = NULL;
+    UInt32 dataSize = sizeof(deviceName);
+    OSStatus err = AudioObjectGetPropertyData(deviceId, &propertyAddress, 0, NULL, &dataSize, &deviceName);
+    
+    if (err == kAudioHardwareNoError) {
+        return deviceName;
+    } else {
+        return NULL;
+    }
+}
+
+CFStringRef AudioUtils::fetchDeviceUID(AudioDeviceID deviceId)
+{
+    AudioObjectPropertyAddress propertyAddress = {
+        kAudioDevicePropertyDeviceUID,
+        kAudioObjectPropertyScopeGlobal,
+        kAudioObjectPropertyElementMaster
+    };
+    
+    CFStringRef deviceUID = NULL;
+    UInt32 dataSize = sizeof(deviceUID);
+    OSStatus err = AudioObjectGetPropertyData(deviceId, &propertyAddress, 0, NULL, &dataSize, &deviceUID);
+    
+    if (err == kAudioHardwareNoError) {
+        return deviceUID;
+    } else {
+        return NULL;
+    }
 }
 
 AudioUtils::AudioDeviceDesc AudioUtils::fetchDefaultOutputDeviceDesc()

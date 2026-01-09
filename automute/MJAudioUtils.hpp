@@ -13,6 +13,9 @@ public:
         bool possibleHeadphones; /// Might be speakers...
     };
 
+    static CFStringRef fetchDeviceName(AudioDeviceID deviceId);
+    static CFStringRef fetchDeviceUID(AudioDeviceID deviceId);
+
 public:
     static std::set<AudioDeviceID> fetchAllOutputDeviceIds();
     static AudioDeviceID fetchDefaultOutputDeviceId();
